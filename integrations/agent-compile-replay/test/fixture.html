@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Board fixture</title>
+<style>
+body{font-family:sans-serif;margin:0} .board{display:flex;gap:16px;padding:16px}
+.col{width:220px;min-height:400px;background:#eee;padding:8px} .card{background:#fff;margin:8px 0;padding:8px;cursor:grab}
+#filters{display:none;position:absolute;top:40px;left:300px;background:#fff;border:1px solid #ccc;padding:8px}
+</style></head>
+<body>
+<!-- Minimal stand-in for MagniTasks: same headings, sortable cards with assignee avatars,
+     an assignee filter, and a pointer sensor that ignores drags under 5px (like dnd-kit). -->
+<button id="fbtn">Filters</button>
+<div id="filters"><h3>Filter by Assignee</h3>
+  <button data-a="">All Team Members</button>
+  <button data-a="Alice Johnson"><img alt="Alice Johnson" width="1" height="1"><span>Alice Johnson</span></button>
+  <button data-a="Bob Smith"><img alt="Bob Smith" width="1" height="1"><span>Bob Smith</span></button>
+</div>
+<div class="board">
+  <div class="col" data-col="To Do"><h2>To Do</h2></div>
+  <div class="col" data-col="In Progress"><h2>In Progress</h2></div>
+  <div class="col" data-col="Done"><h2>Done</h2></div>
+</div>
+<script>
+const cards=[["Implement dark mode toggle","To Do","Bob Smith","Feature"],["Fix login authentication bug","In Progress","Alice Johnson","Bug"],["Fix mobile responsive issues","In Progress","Alice Johnson","Bug"],["Optimize database queries","Done","Bob Smith","Feature"]];
+for(const [t,c,a,tag] of cards){const d=document.createElement('div');d.className='card';d.setAttribute('role','button');d.setAttribute('tabindex','0');d.setAttribute('aria-roledescription','sortable');d.dataset.a=a;d.innerHTML='<h3>'+t+'</h3><span>'+tag+'</span><img alt="'+a+'" width="1" height="1">';document.querySelector('[data-col="'+c+'"]').appendChild(d)}
+fbtn.onclick=()=>filters.style.display=filters.style.display==='block'?'none':'block';
+document.addEventListener('keydown',e=>{if(e.key==='Escape')filters.style.display='none'});
+filters.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;document.querySelectorAll('.card').forEach(c=>c.style.display=!a||c.dataset.a===a?'':'none')};
+let drag=null;
+document.addEventListener('pointerdown',e=>{const c=e.target.closest('.card');if(c)drag={c,x:e.clientX,y:e.clientY,active:false}});
+document.addEventListener('pointermove',e=>{if(drag&&!drag.active&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5)drag.active=true});
+document.addEventListener('pointerup',e=>{if(drag&&drag.active){const col=document.elementsFromPoint(e.clientX,e.clientY).find(el=>el.classList&&el.classList.contains('col'));if(col)col.insertBefore(drag.c,col.children[1]||null)}drag=null});
+</script></body></html>

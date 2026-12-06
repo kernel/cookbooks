@@ -1,0 +1,31 @@
+[
+  {
+    "op": "goto",
+    "url": "https://www.magnitasks.com"
+  },
+  {
+    "op": "click",
+    "role": "link",
+    "name": "Tasks"
+  },
+  {
+    "op": "click",
+    "role": "button",
+    "name": "Filters"
+  },
+  {
+    "op": "click",
+    "role": "button",
+    "name": "Alice Johnson Alice Johnson"
+  },
+  {
+    "op": "drag",
+    "source": "Fix login authentication bug",
+    "target": "Done"
+  },
+  {
+    "op": "drag",
+    "source": "Fix mobile responsive issues",
+    "target": "Done"
+  }
+]
