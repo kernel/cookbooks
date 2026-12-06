@@ -1,0 +1,27 @@
+{
+  "name": "kernel-compile-replay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Run a browser agent once on Kernel, compile its run into a deterministic Playwright replay, and replay with zero LLM calls. Drift falls back to the agent.",
+  "type": "module",
+  "scripts": {
+    "agent": "tsx src/cli.ts agent",
+    "compile": "tsx src/cli.ts compile",
+    "replay": "tsx src/cli.ts replay",
+    "run": "tsx src/cli.ts run",
+    "bench": "tsx src/bench.ts",
+    "typecheck": "tsc --noEmit",
+    "test:local": "tsx test/local.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@onkernel/sdk": "^0.160.0",
+    "dotenv": "^18.0.10",
+    "playwright-core": "^1.65.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.6.0"
+  }
+}

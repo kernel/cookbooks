@@ -38,6 +38,7 @@ Kernel paired with the rest of your stack.
 | [claude-managed-agents](integrations/claude-managed-agents/)           | Claude Managed Agents recipes: parallel computer-use agent swarms, API keys secured via Vaults   |
 | [claude-computer-use-loop](integrations/claude-computer-use-loop/)     | Minimal implementation of Anthropic's computer use loop                                          |
 | [ai-sdk-agent](integrations/ai-sdk-agent/)                             | Natural language browser automation with the Vercel AI SDK and Kernel's Playwright execution API |
+| [agent-compile-replay](integrations/agent-compile-replay/) | Run a browser agent once, compile it into a Playwright replay with zero LLM calls, recover on drift |
 | [e2e-kernel](integrations/e2e-kernel/)                                 | Agentic end-to-end testing for public documentation with e2e and KERNEL                          |
 | [stagehand-google-cua-agent](integrations/stagehand-google-cua-agent/) | Computer use agent with Google's Gemini 2.5 and Stagehand                                        |
 | [browser-use-model](integrations/browser-use-model/)                   | Browser Use bu-1.0 model on Kernel browser infrastructure                                        |
