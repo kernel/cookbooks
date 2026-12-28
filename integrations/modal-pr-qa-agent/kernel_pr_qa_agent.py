@@ -294,17 +294,26 @@ def _execute(client, sid: str, action: str, inp: dict) -> None:
     else:
         coord = None
     text = inp.get("text")
+    # On clicks and drags, `text` is the modifier keys to hold, e.g. "shift" to extend a selection.
+    hold = {"hold_keys": _to_xdotool(text).split("+")} if text else {}
 
     if action == "left_click" and coord:
-        computer.click_mouse(sid, x=coord[0], y=coord[1])
+        computer.click_mouse(sid, x=coord[0], y=coord[1], **hold)
     elif action == "right_click" and coord:
-        computer.click_mouse(sid, x=coord[0], y=coord[1], button="right")
+        computer.click_mouse(sid, x=coord[0], y=coord[1], button="right", **hold)
     elif action == "middle_click" and coord:
-        computer.click_mouse(sid, x=coord[0], y=coord[1], button="middle")
+        computer.click_mouse(sid, x=coord[0], y=coord[1], button="middle", **hold)
     elif action == "double_click" and coord:
-        computer.click_mouse(sid, x=coord[0], y=coord[1], num_clicks=2)
+        computer.click_mouse(sid, x=coord[0], y=coord[1], num_clicks=2, **hold)
     elif action == "triple_click" and coord:
-        computer.click_mouse(sid, x=coord[0], y=coord[1], num_clicks=3)
+        computer.click_mouse(sid, x=coord[0], y=coord[1], num_clicks=3, **hold)
+    elif action == "left_click_drag" and coord:
+        start = inp["start_coordinate"]
+        start = [
+            _clamp(start[0], VIEWPORT["width"]),
+            _clamp(start[1], VIEWPORT["height"]),
+        ]
+        computer.drag_mouse(sid, path=[start, coord], **hold)
     elif action == "type" and text:
         computer.type_text(sid, text=text, delay=TYPING_DELAY_MS)
     elif action == "key" and text:
@@ -326,8 +335,9 @@ def _execute(client, sid: str, action: str, inp: dict) -> None:
         computer.move_mouse(sid, x=coord[0], y=coord[1])
     elif action == "wait":
         time.sleep(min(float(inp.get("duration") or 1.0), 5.0))
-    # "screenshot" and any other member (zoom, hold_key, ...): fall through; a fresh
-    # screenshot is taken below either way.
+    elif action != "screenshot":
+        # Say so instead of returning a normal screenshot, or the model blames the page.
+        raise NotImplementedError(f"{action} with this input is not handled here")
 
 
 def _inject_prompt_caching(messages: list, breakpoints: int = 3) -> None:
@@ -407,8 +417,18 @@ def _run_cua_loop(client, anthropic_client, sid: str, goal: str):
                 _execute(client, sid, tu.name, dict(tu.input))
             except Exception as exc:
                 # A transient Kernel API error or a bad coordinate shouldn't kill a paid,
-                # non-idempotent run: note it and let the model re-plan from a fresh screenshot.
+                # non-idempotent run: tell the model what failed and let it re-plan.
                 print(f"  action failed, model will re-plan: {exc}")
+                tool_results.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": tu.id,
+                        "toolset_name": "computer",
+                        "content": f"{tu.name} failed: {exc}",
+                        "is_error": True,
+                    }
+                )
+                continue
             try:
                 tool_results.append(
                     {
